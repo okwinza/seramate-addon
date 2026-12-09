@@ -700,27 +700,27 @@ useSecrets(true)
 
 -- the reported crash: right-click a targeted player, name+server both secret
 local menu = openMenu("MENU_UNIT_PLAYER",
-	{ unit = "target", name = SECRET_NAME, server = SECRET_SERVER })
+	{ unit = "target", name = SECRET_NAME, surname = SECRET_SERVER })
 check("menu secret name still offers the profile link", #menu.buttons == 1)
 eq("menu secret name resolves through the unit", capturedUrl,
 	"https://seramate.com/eu/Tarren%20Mill/Fooplayer")
 
 -- plain fields are still trusted as-is (no needless unit round-trip)
-openMenu("MENU_UNIT_PLAYER", { unit = "target", name = "Barplayer", server = "Ravencrest" })
+openMenu("MENU_UNIT_PLAYER", { unit = "target", name = "Barplayer", surname = "Ravencrest" })
 eq("menu plain name used directly", capturedUrl, "https://seramate.com/eu/Ravencrest/Barplayer")
 
 -- empty strings mean "same realm / read the unit", as before
-openMenu("MENU_UNIT_PLAYER", { unit = "target", name = "", server = "" })
+openMenu("MENU_UNIT_PLAYER", { unit = "target", name = "", surname = "" })
 eq("menu empty name falls back to the unit", capturedUrl,
 	"https://seramate.com/eu/Tarren%20Mill/Fooplayer")
 
 -- nothing readable left: degrade to no button rather than linking the secret
-menu = openMenu("MENU_UNIT_PLAYER", { name = SECRET_NAME, server = SECRET_SERVER })
+menu = openMenu("MENU_UNIT_PLAYER", { name = SECRET_NAME, surname = SECRET_SERVER })
 check("menu secret name without a unit adds nothing", #menu.buttons == 0 and menu.queued == 0)
 
 -- enemy players ride the same resolution as friendly ones
 openMenu("MENU_UNIT_ENEMY_PLAYER",
-	{ which = "ENEMY_PLAYER", unit = "target", name = SECRET_NAME, server = SECRET_SERVER })
+	{ which = "ENEMY_PLAYER", unit = "target", name = SECRET_NAME, surname = SECRET_SERVER })
 eq("menu enemy player resolves through the unit", capturedUrl,
 	"https://seramate.com/eu/Tarren%20Mill/Fooplayer")
 
@@ -750,7 +750,7 @@ eq("menu bnet community links the character", capturedUrl, "https://seramate.com
 -- guild rows link the CLICKED character, not the bnet friend's currently played one
 -- (see resolveBnetAccount in menu.lua)
 openMenu("MENU_UNIT_COMMUNITIES_GUILD_MEMBER", {
-	which = "COMMUNITIES_GUILD_MEMBER", name = "Altchar", server = "Ravencrest",
+	which = "COMMUNITIES_GUILD_MEMBER", name = "Altchar", surname = "Ravencrest",
 	accountInfo = { gameAccountInfo = {
 		clientProgram = "WoW", characterName = "Mainchar", realmName = "Tarren Mill",
 	} },
@@ -759,12 +759,12 @@ eq("menu guild member links the clicked row", capturedUrl, "https://seramate.com
 
 -- character-club community rows resolve like guild rows
 openMenu("MENU_UNIT_COMMUNITIES_WOW_MEMBER",
-	{ which = "COMMUNITIES_WOW_MEMBER", name = "Clubchar", server = "Ravencrest" })
+	{ which = "COMMUNITIES_WOW_MEMBER", name = "Clubchar", surname = "Ravencrest" })
 eq("menu community character links directly", capturedUrl, "https://seramate.com/eu/Ravencrest/Clubchar")
 
 -- offline friends still carry name+server; there is no unit to fall back to
 openMenu("MENU_UNIT_FRIEND_OFFLINE",
-	{ which = "FRIEND_OFFLINE", name = "Offguy", server = "Ravencrest" })
+	{ which = "FRIEND_OFFLINE", name = "Offguy", surname = "Ravencrest" })
 eq("menu offline friend links directly", capturedUrl, "https://seramate.com/eu/Ravencrest/Offguy")
 
 -- a bnet friend playing another blizzard game has no linkable character
@@ -825,7 +825,7 @@ useSecrets(false)
 ns.Util.profileUrl = realProfileUrl
 
 -- ---- Copy popup: the persistent Name-Server / Seramate Link switch ---------------
-menu = openMenu("MENU_UNIT_PLAYER", { unit = "target", name = "Barplayer", server = "Azjol-Nerub" })
+menu = openMenu("MENU_UNIT_PLAYER", { unit = "target", name = "Barplayer", surname = "Azjol-Nerub" })
 local copyPopup = framesByName.SeramateCopyFrame
 eq("menu label defaults to the link", menu.buttons[1].text, "Copy Profile Link")
 eq("copy popup opens on the link by default", copyPopup.editBox.shownText,
@@ -843,9 +843,14 @@ copyPopup.formatButtons.name.checked = false
 copyPopup.formatButtons.name.scripts.OnClick()
 check("copy re-click keeps the chosen radio checked", copyPopup.formatButtons.name.checked == true)
 
-menu = openMenu("MENU_UNIT_PLAYER", { unit = "target", name = "", server = "" })
+menu = openMenu("MENU_UNIT_PLAYER", { unit = "target", name = "", surname = "" })
 eq("menu label follows the saved format", menu.buttons[1].text, "Copy Name-Server")
 eq("copy popup reopens on the saved format", copyPopup.editBox.shownText, "Fooplayer-TarrenMill")
+
+-- the reported bug: a party member from another realm came out on our own realm, because
+-- 12.1.7 hands the realm over as `surname` and the menu still read `server`
+openMenu("MENU_UNIT_PARTY", { which = "PARTY", unit = "party1", name = "Partyguy", surname = "Ravencrest" })
+eq("copy name-server keeps a party member's realm", copyPopup.editBox.shownText, "Partyguy-Ravencrest")
 
 -- a localized realm: Name-Server keeps the client's spelling, only the URL is canonicalized
 openMenu("MENU_UNIT_BN_FRIEND", bnetContext("BN_FRIEND", "Bnetguy", "Свежеватель Душ"))

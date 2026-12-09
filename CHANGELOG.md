@@ -1,5 +1,9 @@
 # Changelog
 
+- Fix: "Copy Name-Server" and "Copy Profile Link" on party, raid, target and other
+  right-click menus put a player from another realm on your own realm. Patch 12.1.7 changed
+  how the menu hands over the realm; the addon reads it from the new place.
+
 - Copy a player as Name-Server: a switch on the copy popup flips between the seramate.com
   link and the character's `Name-Server` (`Seraphita-ArgentDawn`), ready for `/w`, `/inv` or
   a search box. It remembers your pick, and the right-click entry follows it

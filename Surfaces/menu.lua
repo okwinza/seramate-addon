@@ -135,14 +135,16 @@ local function finalize(name, realm)
 	return name, realm
 end
 
--- Unit-style menus: the character is in name+server, or on the unit token. Our own callback
--- taints the menu build, so every field here can arrive secret (see plainString).
+-- Unit-style menus: the character is in name+surname, or on the unit token. 12.1.7 renamed
+-- the realm field from `server` to `surname`; reading the old one silently put every
+-- cross-realm player on our own realm. Our own callback taints the menu build, so every
+-- field here can arrive secret (see plainString).
 local function resolveUnit(_, contextData)
 	if not contextData then
 		return nil
 	end
 	local name = ns.Util.plainString(contextData.name)
-	local realm = ns.Util.plainString(contextData.server)
+	local realm = ns.Util.plainString(contextData.surname)
 	local unit = ns.Util.plainString(contextData.unit)
 	if not name and unit and UnitIsPlayer(unit) then
 		name, realm = UnitName(unit)
