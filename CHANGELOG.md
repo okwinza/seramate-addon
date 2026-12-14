@@ -1,5 +1,8 @@
 # Changelog
 
+- Titles: Elite and the ranks below it no longer show under a Gladiator, Legend or other
+  higher title from the same season, which leaves room for your other seasons.
+
 - Fix: "Copy Name-Server" and "Copy Profile Link" on party, raid, target and other
   right-click menus put a player from another realm on your own realm. Patch 12.1.7 changed
   how the menu hands over the realm; the addon reads it from the new place.
